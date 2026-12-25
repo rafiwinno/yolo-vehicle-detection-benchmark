@@ -8,6 +8,15 @@ dataset/
 # Sampel cek anotasi (berisi frame dari dataset)
 cek_anotasi/
 
+# PDF jurnal referensi (hak cipta penerbit)
+jurnal/
+
+# Laporan EAS (berisi data pribadi dan foto)
+laporan/
+
+# Hasil eksperimen lokal
+hasil_eksperimen.zip
+
 # Hasil sementara Ultralytics / Kaggle
 runs/
 data_split/

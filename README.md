@@ -46,13 +46,55 @@ Augmentasi bawaan Roboflow sengaja tidak dipakai. Augmentasi dilakukan oleh Ultr
 
 Perkiraan durasi di GPU T4: ± 1–1,5 jam.
 
-## Hasil
+## Hasil uji kelayakan awal
 
-Notebook menghasilkan `hasil_eksperimen.zip` berisi:
+> Hasil di bawah berasal dari **satu kali pelatihan per model (seed 42, 50 epoch)** di Kaggle (GPU Tesla T4, PyTorch 2.11, Ultralytics 8.4.233). Selisih kecil antarmodel belum bisa disimpulkan sebelum diulang dengan beberapa seed.
 
-- Tabel CSV: ringkasan, akurasi per model dan per kelas, kecepatan inferensi, uji kondisi gelap, pembagian video.
-- Grafik: distribusi kelas, kurva pelatihan, confusion matrix, akurasi vs kecepatan, kurva kondisi gelap.
-- Bobot terbaik tiap model (`*_best.pt`) dan informasi lingkungan (versi library, GPU, konfigurasi).
+**Akurasi pada data uji** (296 gambar dari 6 video yang tidak dipakai saat pelatihan):
+
+| Model    | Precision | Recall | F1    | mAP@50 | mAP@50-95 | Parameter | GFLOPs | Epoch terbaik       |
+| -------- | --------- | ------ | ----- | ------ | --------- | --------- | ------ | ------------------- |
+| YOLOv8n  | 0,676     | 0,644  | 0,636 | 0,668  | 0,519     | 3,14 juta | 8,8    | 21 (berhenti di 41) |
+| YOLOv10n | 0,739     | 0,775  | 0,756 | 0,809  | 0,636     | 2,74 juta | 8,6    | 47                  |
+| YOLO26n  | 0,811     | 0,740  | 0,739 | 0,814  | 0,632     | 2,54 juta | 6,0    | 32                  |
+
+**AP@50 per kelas:**
+
+| Model    | Bus   | Car   | Motorcycle | Truck |
+| -------- | ----- | ----- | ---------- | ----- |
+| YOLOv8n  | 0,231 | 0,845 | 0,913      | 0,682 |
+| YOLOv10n | 0,602 | 0,920 | 0,910      | 0,802 |
+| YOLO26n  | 0,557 | 0,932 | 0,929      | 0,840 |
+
+**Kecepatan inferensi** (batch 1, PyTorch FP32):
+
+| Model    | GPU T4 (ms) | FPS GPU | CPU (ms) | FPS CPU | Postprocess GPU (ms) |
+| -------- | ----------- | ------- | -------- | ------- | -------------------- |
+| YOLOv8n  | 8,19        | 122,1   | 63,3     | 15,8    | 1,10                 |
+| YOLOv10n | 10,13       | 98,7    | 57,2     | 17,5    | 1,15                 |
+| YOLO26n  | 12,12       | 82,5    | 56,5     | 17,7    | 1,14                 |
+
+**Uji kondisi gelap** (mAP@50-95, kecerahan gambar uji dikalikan faktor):
+
+| Model    | Asli  | × 0,6 | × 0,4 | × 0,2 | Penurunan di × 0,2 |
+| -------- | ----- | ----- | ----- | ----- | ------------------ |
+| YOLOv8n  | 0,519 | 0,530 | 0,539 | 0,486 | 6,4%               |
+| YOLOv10n | 0,636 | 0,640 | 0,626 | 0,549 | 13,6%              |
+| YOLO26n  | 0,632 | 0,650 | 0,652 | 0,602 | 4,7%               |
+
+**Temuan utama:**
+
+- YOLOv10n dan YOLO26n memiliki akurasi setara (selisih mAP@50-95 0,004). YOLOv8n tertinggal sekitar 0,12, terutama karena 82% bus terdeteksi sebagai truk (YOLO26n 54%, YOLOv10n 20%).
+- Di GPU dengan PyTorch FP32, YOLOv8n paling cepat. Di CPU, YOLO26n paling cepat, sesuai GFLOPs-nya yang paling rendah.
+- Waktu *postprocess* ketiga model hampir sama (± 1,1 ms), karena dengan conf 0,25 dan ± 6 objek per gambar, NMS hanya memproses sedikit kotak.
+- Pada kecerahan × 0,2, YOLO26n paling tahan (turun 4,7%) dan YOLOv10n paling rentan (turun 13,6%).
+
+<p align="center">
+  <img src="hasil/gambar/akurasi_vs_kecepatan.png" width="48%">
+  <img src="hasil/gambar/kurva_kondisi_gelap.png" width="48%">
+</p>
+
+Semua tabel lengkap (CSV) ada di [`hasil/tabel/`](hasil/tabel), grafik di [`hasil/gambar/`](hasil/gambar), dan versi library serta konfigurasi di [`hasil/lingkungan_dan_konfigurasi.json`](hasil/lingkungan_dan_konfigurasi.json).
 
 ## Keterbatasan
 
@@ -66,6 +108,10 @@ Notebook menghasilkan `hasil_eksperimen.zip` berisi:
 ```
 .
 ├── README.md
-└── notebook/
-    └── eksperimen_awal_yolo.ipynb
+├── notebook/
+│   └── eksperimen_awal_yolo.ipynb      # notebook Kaggle
+└── hasil/
+    ├── lingkungan_dan_konfigurasi.json # versi library, GPU, konfigurasi
+    ├── tabel/                          # CSV: akurasi, per kelas, kecepatan, uji gelap, pembagian video
+    └── gambar/                         # grafik: kurva pelatihan, confusion matrix, uji gelap, dll.
 ```

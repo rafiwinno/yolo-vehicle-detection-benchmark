@@ -1,0 +1,44 @@
+{
+  "python": "3.13.16",
+  "torch": "2.11.0+cu130",
+  "ultralytics": "8.4.233",
+  "gpu": "Tesla T4",
+  "cpu": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+  "config": {
+    "seed": 42,
+    "models": {
+      "YOLOv8n": "yolov8n.pt",
+      "YOLOv10n": "yolov10n.pt",
+      "YOLO26n": "yolo26n.pt"
+    },
+    "epochs": 50,
+    "imgsz": 640,
+    "batch": 16,
+    "patience": 20,
+    "optimizer": "SGD",
+    "lr0": 0.01,
+    "momentum": 0.9,
+    "split_mode": "per_video",
+    "split_target": [
+      0.7,
+      0.15,
+      0.15
+    ],
+    "max_eval_video_frac": 0.15,
+    "min_obj_per_class": 20,
+    "roboflow_version": 1,
+    "conf_bench": 0.25,
+    "iou_bench": 0.7,
+    "dark_factors": [
+      0.6,
+      0.4,
+      0.2
+    ]
+  },
+  "jumlah_gambar": {
+    "train": 1408,
+    "val": 270,
+    "test": 296
+  },
+  "catatan_preprocessing_roboflow": "auto-orient, resize fit within 640x640; tanpa augmentasi"
+}
